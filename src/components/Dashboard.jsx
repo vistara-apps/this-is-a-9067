@@ -1,169 +1,124 @@
-import React, { useState, useEffect } from 'react'
-import { Clock, TrendingUp, Target, Brain, Play, Headphones, Calendar, Moon, Sun } from 'lucide-react'
+import React from 'react';
+import { Moon, Activity, TrendingUp, Clock, Brain } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer } from 'recharts';
 
-const Dashboard = ({ user }) => {
-  const [currentTime, setCurrentTime] = useState(new Date())
-  const [sleepData, setSleepData] = useState({
-    lastNight: {
-      duration: '7h 45m',
-      quality: 87,
-      deepSleep: '2h 15m',
-      remSleep: '1h 30m',
-      efficiency: 92
+const Dashboard = () => {
+  const sleepData = [
+    { day: 'Mon', hours: 7.5 },
+    { day: 'Tue', hours: 6.8 },
+    { day: 'Wed', hours: 8.2 },
+    { day: 'Thu', hours: 7.1 },
+    { day: 'Fri', hours: 6.5 },
+    { day: 'Sat', hours: 8.8 },
+    { day: 'Sun', hours: 7.9 },
+  ];
+
+  const stats = [
+    {
+      label: 'Last Night',
+      value: '7h 45m',
+      icon: Moon,
+      color: 'text-primary',
+      bg: 'bg-primary/10',
     },
-    weeklyAverage: '7h 32m',
-    streak: 5
-  })
-
-  useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000)
-    return () => clearInterval(timer)
-  }, [])
-
-  const habits = [
-    { name: 'No screens 1hr before bed', completed: true, icon: '📱' },
-    { name: 'Meditation before sleep', completed: false, icon: '🧘' },
-    { name: 'Room temperature 65-68°F', completed: true, icon: '🌡️' }
-  ]
-
-  const insights = [
-    'Your sleep quality improved 15% this week',
-    'Try reducing caffeine after 2 PM for better deep sleep',
-    'Your REM sleep is 23% above average - great job!'
-  ]
+    {
+      label: 'Sleep Score',
+      value: '87/100',
+      icon: TrendingUp,
+      color: 'text-accent',
+      bg: 'bg-accent/10',
+    },
+    {
+      label: 'Weekly Avg',
+      value: '7h 24m',
+      icon: Clock,
+      color: 'text-blue-400',
+      bg: 'bg-blue-400/10',
+    },
+    {
+      label: 'Deep Sleep',
+      value: '2h 15m',
+      icon: Brain,
+      color: 'text-purple-400',
+      bg: 'bg-purple-400/10',
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* Greeting */}
-      <div className="glass-card rounded-xl p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-bold text-white">Good evening, {user?.name || 'User'}</h2>
-            <p className="text-white/70 mt-1">Ready for a restful night?</p>
-          </div>
-          <div className="text-right">
-            <div className="text-white/70 text-sm">{currentTime.toLocaleDateString()}</div>
-            <div className="text-white text-xl font-bold">{currentTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
-          </div>
-        </div>
+    <div className="p-6 max-w-7xl mx-auto">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-dark-text mb-2">Good evening! 🌙</h1>
+        <p className="text-dark-text-secondary">Here's your sleep overview</p>
       </div>
 
-      {/* Sleep Score */}
-      <div className="glass-card rounded-xl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-white">Personalized Sleep Score</h3>
-          <Clock className="w-5 h-5 text-blue-300" />
-        </div>
-        
-        <div className="flex items-center space-x-6">
-          <div className="relative">
-            <div className="w-24 h-24 rounded-full border-8 border-white/20 flex items-center justify-center">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-white">{sleepData.lastNight.quality}</div>
-                <div className="text-xs text-white/70">Score</div>
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {stats.map((stat, index) => {
+          const Icon = stat.icon;
+          return (
+            <div key={index} className="bg-dark-surface rounded-xl p-6 border border-gray-700">
+              <div className="flex items-center justify-between mb-4">
+                <div className={`w-12 h-12 rounded-lg ${stat.bg} flex items-center justify-center`}>
+                  <Icon className={`w-6 h-6 ${stat.color}`} />
+                </div>
               </div>
+              <h3 className="text-2xl font-bold text-dark-text mb-1">{stat.value}</h3>
+              <p className="text-dark-text-secondary text-sm">{stat.label}</p>
             </div>
-            <div 
-              className="absolute inset-0 w-24 h-24 rounded-full border-8 border-transparent border-t-blue-300 transform -rotate-90"
-              style={{ borderTopColor: sleepData.lastNight.quality > 80 ? '#60a5fa' : sleepData.lastNight.quality > 60 ? '#fbbf24' : '#ef4444' }}
-            ></div>
-          </div>
-          
-          <div className="flex-1 space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-white/70">Duration</span>
-              <span className="text-white">{sleepData.lastNight.duration}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-white/70">Efficiency</span>
-              <span className="text-white">{sleepData.lastNight.efficiency}%</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-white/70">Deep Sleep</span>
-              <span className="text-white">{sleepData.lastNight.deepSleep}</span>
-            </div>
-          </div>
+          );
+        })}
+      </div>
+
+      {/* Sleep Trend Chart */}
+      <div className="bg-dark-surface rounded-xl p-6 border border-gray-700 mb-8">
+        <h2 className="text-xl font-semibold text-dark-text mb-6">Sleep Trend (7 days)</h2>
+        <div className="h-64">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={sleepData}>
+              <XAxis 
+                dataKey="day" 
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: '#94a3b8', fontSize: 12 }}
+              />
+              <YAxis 
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: '#94a3b8', fontSize: 12 }}
+                domain={[5, 10]}
+              />
+              <Line 
+                type="monotone" 
+                dataKey="hours" 
+                stroke="hsl(220 70% 55%)" 
+                strokeWidth={3}
+                dot={{ fill: 'hsl(220 70% 55%)', strokeWidth: 2, r: 6 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
         </div>
       </div>
 
-      {/* AI Generated Soundscape */}
-      <div className="glass-card rounded-xl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-white">AI Generated Soundscape</h3>
-          <Headphones className="w-5 h-5 text-blue-300" />
+      {/* Quick Actions */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-gradient-to-r from-primary to-blue-600 rounded-xl p-6 text-white">
+          <h3 className="text-xl font-semibold mb-2">Tonight's Soundscape</h3>
+          <p className="text-blue-100 mb-4">Rain & Thunder - Recommended for deep sleep</p>
+          <button className="bg-white text-primary px-6 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors">
+            Start Session
+          </button>
         </div>
-        
-        <div className="flex items-center space-x-4">
-          <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-purple-500 rounded-lg flex items-center justify-center">
-            <Play className="w-8 h-8 text-white" />
-          </div>
-          <div className="flex-1">
-            <h4 className="text-white font-medium">Rainy Night</h4>
-            <p className="text-white/70 text-sm">Soft rain with distant thunder</p>
-            <div className="flex items-center space-x-2 mt-2">
-              <div className="flex space-x-1">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className={`w-1 h-4 rounded-full ${i < 3 ? 'bg-blue-300' : 'bg-white/20'} animate-pulse`}></div>
-                ))}
-              </div>
-              <span className="text-white/70 text-xs">Playing</span>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Habit Tracking */}
-      <div className="glass-card rounded-xl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-white">Habit Tracking</h3>
-          <Target className="w-5 h-5 text-blue-300" />
-        </div>
-        
-        <div className="space-y-3">
-          {habits.map((habit, index) => (
-            <div key={index} className="flex items-center space-x-3">
-              <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                habit.completed ? 'bg-green-500 border-green-500' : 'border-white/30'
-              }`}>
-                {habit.completed && <div className="w-3 h-3 bg-white rounded-full"></div>}
-              </div>
-              <span className="text-2xl">{habit.icon}</span>
-              <span className={`flex-1 ${habit.completed ? 'text-white' : 'text-white/70'}`}>
-                {habit.name}
-              </span>
-            </div>
-          ))}
-        </div>
-        
-        <div className="mt-4 p-3 bg-white/10 rounded-lg">
-          <div className="flex items-center justify-between">
-            <span className="text-white/70 text-sm">Today's Progress</span>
-            <span className="text-blue-300 font-medium">2/3 completed</span>
-          </div>
-          <div className="w-full bg-white/20 rounded-full h-2 mt-2">
-            <div className="bg-blue-300 h-2 rounded-full" style={{ width: '66%' }}></div>
-          </div>
-        </div>
-      </div>
-
-      {/* Quick Insights */}
-      <div className="glass-card rounded-xl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-white">AI Insights</h3>
-          <Brain className="w-5 h-5 text-blue-300" />
-        </div>
-        
-        <div className="space-y-3">
-          {insights.map((insight, index) => (
-            <div key={index} className="flex items-start space-x-3">
-              <div className="w-2 h-2 bg-blue-300 rounded-full mt-2 flex-shrink-0"></div>
-              <p className="text-white/90 text-sm">{insight}</p>
-            </div>
-          ))}
+        <div className="bg-gradient-to-r from-accent to-green-600 rounded-xl p-6 text-white">
+          <h3 className="text-xl font-semibold mb-2">Daily Habits</h3>
+          <p className="text-green-100 mb-4">3 of 5 habits completed today</p>
+          <button className="bg-white text-accent px-6 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors">
+            View Habits
+          </button>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Dashboard
+export default Dashboard;
